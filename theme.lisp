@@ -41,6 +41,9 @@
   (lem/buffer/internal:syntax-type-attribute :foreground "#e8a87c")
   (lem-core:syntax-builtin-attribute :foreground "#8aab8e")
 
+  ;; whitespace / control-char markers (tabs, zero-width dots)
+  (lem-core::special-char-attribute :foreground "#7a6652")
+
   ;; document/markup
   (document-header1-attribute :foreground "#f5e6cc" :bold t)
   (document-header2-attribute :foreground "#e8a87c" :bold t)
@@ -95,5 +98,140 @@
   (organ/agenda-mode::agenda-day-attribute
    :foreground "#e8a87c" :bold t))
 
-;; activate the theme
-(lem:load-theme "metnal-warm")
+;; nil keeps metnal-warm instead of following the wallpaper
+(defvar *wallpaper-theme* t)
+
+;; written by the quickshell theming scripts
+(defun wallpaper-colors-file ()
+  (merge-pathnames
+   "theme/colors.json"
+   (uiop:ensure-directory-pathname
+    (or (uiop:getenvp "XDG_STATE_HOME")
+        (merge-pathnames ".local/state/" (user-homedir-pathname))))))
+
+(defun read-wallpaper-colors ()
+  (let ((file (wallpaper-colors-file)))
+    (when (probe-file file)
+      (ignore-errors (yason:parse file)))))
+
+(defun blend (a b amount)
+  (let ((a (lem/common/color:parse-color a))
+        (b (lem/common/color:parse-color b)))
+    (flet ((mix (x y)
+             (round (+ x (* (- y x) amount)))))
+      (format nil
+              "#~2,'0x~2,'0x~2,'0x"
+              (mix (lem/common/color:color-red a) (lem/common/color:color-red b))
+              (mix (lem/common/color:color-green a) (lem/common/color:color-green b))
+              (mix (lem/common/color:color-blue a) (lem/common/color:color-blue b))))))
+
+;; anything the palette doesnt cover keeps its metnal-warm color
+(defun define-wallpaper-theme (colors)
+  (if (null colors)
+      (lem:define-color-theme "wallpaper" ("metnal-warm"))
+      (flet ((c (role)
+               (gethash role colors)))
+        (let ((comment (blend (c "dim") (c "bg") 0.35)))
+          (lem:define-color-theme "wallpaper" ("metnal-warm")
+            (:display-background-mode (if (equal (c "mode") "light")
+                                          :light
+                                          :dark))
+            (:base00 (c "bg"))
+            (:base01 (c "bg1"))
+            (:base02 (c "bg2"))
+            (:base03 comment)
+            (:base04 (c "dim"))
+            (:base05 (c "fg"))
+            (:base06 (c "fg"))
+            (:base07 (c "fg"))
+            (:base08 (c "error"))
+            (:base09 (c "warning"))
+            (:base0a (c "secondary"))
+            (:base0b (c "success"))
+            (:base0c (c "info"))
+            (:base0d (c "accent"))
+            (:base0e (c "tertiary"))
+            (:base0f (c "dim"))
+
+            (:foreground (c "fg"))
+            (:background (c "bg"))
+            (:inactive-window-background (c "bg"))
+            (lem-core:region :foreground nil :background (c "bg2"))
+            (lem-core:cursor :foreground (c "accentFg") :background (c "accent"))
+            (lem-core:modeline :foreground (c "fg") :background (c "bg1"))
+            (lem-core:modeline-inactive :foreground (c "dim") :background (c "bg"))
+
+            (lem-core:syntax-warning-attribute :foreground (c "error"))
+            (lem/buffer/internal:syntax-string-attribute :foreground (c "success"))
+            (lem/buffer/internal:syntax-comment-attribute :foreground comment)
+            (lem/buffer/internal:syntax-keyword-attribute :foreground (c "tertiary"))
+            (lem/buffer/internal:syntax-constant-attribute :foreground (c "warning"))
+            (lem/buffer/internal:syntax-function-name-attribute :foreground (c "accent"))
+            (lem/buffer/internal:syntax-variable-attribute :foreground (c "fg"))
+            (lem/buffer/internal:syntax-type-attribute :foreground (c "secondary"))
+            (lem-core:syntax-builtin-attribute :foreground (c "info"))
+
+            ;; whitespace / control-char markers (tabs, zero-width dots) — keep dim
+            (lem-core::special-char-attribute :foreground comment)
+
+            (document-header1-attribute :foreground (c "accent") :bold t)
+            (document-header2-attribute :foreground (c "secondary") :bold t)
+            (document-header3-attribute :foreground (c "tertiary") :bold t)
+            (document-header4-attribute :foreground (c "info") :bold t)
+            (document-header5-attribute :foreground (c "success") :bold t)
+            (document-header6-attribute :foreground (c "warning") :bold t)
+            (document-italic-attribute :foreground (c "tertiary"))
+            (document-link-attribute :foreground (c "accent") :underline t)
+            (document-list-attribute :foreground (c "warning"))
+            (document-code-block-attribute :background (c "bg1") :foreground (c "fg"))
+            (document-inline-code-attribute :background (c "bg1") :foreground (c "tertiary"))
+            (document-blockquote-attribute :foreground (c "dim"))
+            (document-table-attribute :foreground (c "fg") :background (c "bg1"))
+            (document-task-list-attribute :foreground (c "success"))
+            (document-metadata-attribute :foreground (c "secondary"))
+
+            (organ/organ-mode::organ-header-stars-attribute :foreground comment)
+            (organ/organ-mode::organ-header-title-attribute :foreground (c "accent") :bold t)
+            (organ/organ-mode::organ-header-todo-attribute :foreground (c "error"))
+            (organ/organ-mode::organ-timestamp-attribute :foreground (c "warning"))
+            (organ/organ-mode::organ-block-attribute :foreground comment)
+            (organ/organ-mode::organ-list-bullet-attribute :foreground (c "warning"))
+            (organ/organ-mode::organ-table-delimiter-attribute :foreground comment)
+            (organ/organ-mode::organ-keyword-attribute :foreground comment)
+            (organ/organ-mode::organ-latex-env-attribute :foreground (c "secondary"))
+            (organ/organ-mode::organ-block-keyword-attribute :foreground (c "tertiary"))
+
+            (lem/popup-menu::popup-menu-attribute :foreground (c "fg") :background (c "bg2"))
+
+            (organ/agenda-mode::agenda-keyword-attribute :foreground (c "error"))
+            (organ/agenda-mode::agenda-time-attribute :foreground (c "warning"))
+            (organ/agenda-mode::agenda-state-attribute :foreground (c "secondary"))
+            (organ/agenda-mode::agenda-day-attribute :foreground (c "accent") :bold t))))))
+
+(defvar *wallpaper-colors-date*
+  :uninitialized
+  "Last seen write-date of colors.json. starts as a sentinel (not nil) so the first
+refresh-wallpaper-theme always defines the wallpaper theme, even when colors.json is
+missing (nil).")
+
+;; repaints once the file changes, but only while the wallpaper theme is the one in use
+(defun refresh-wallpaper-theme ()
+  (let ((date (ignore-errors (file-write-date (wallpaper-colors-file)))))
+    (unless (eql date *wallpaper-colors-date*)
+      (setf *wallpaper-colors-date* date)
+      (define-wallpaper-theme (read-wallpaper-colors))
+      (when (equal (lem:current-theme) "wallpaper")
+        (lem:load-theme "wallpaper" nil)))))
+
+(defvar *wallpaper-timer* nil)
+
+(if *wallpaper-theme*
+    (progn
+      (refresh-wallpaper-theme)
+      (lem:load-theme "wallpaper")
+      (unless *wallpaper-timer*
+        (setf *wallpaper-timer*
+              (lem:start-timer (lem:make-timer 'refresh-wallpaper-theme :name "wallpaper-theme")
+                               2000
+                               :repeat t))))
+    (lem:load-theme "metnal-warm"))
