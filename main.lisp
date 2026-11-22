@@ -124,6 +124,19 @@
 (setf lem/directory-mode:*file-entry-inserters*
       (list #'lem/directory-mode/internal::insert-file-name))
 
+;; lem already self-connects on a random micros port at startup, open a fixed one as well
+(defparameter *eval-server-port* 4021)
+
+(defun start-eval-server ()
+  (handler-case
+      (progn
+        (micros:create-server :port *eval-server-port* :dont-close t :style :spawn)
+        (message "eval server on port ~D" *eval-server-port*))
+    (error (c)
+      (message "eval server not started: ~A" c))))
+
+(add-hook *after-init-hook* 'start-eval-server)
+
 ;; lem cerrors when a command is redefined from a different location, which misfires on this config,
 ;; could have something to do with my nix flake or something
 #+sbcl
