@@ -208,6 +208,17 @@
             (organ/agenda-mode::agenda-state-attribute :foreground (c "secondary"))
             (organ/agenda-mode::agenda-day-attribute :foreground (c "accent") :bold t))))))
 
+;; lem's base-color reads only a theme's own specs, never its parent's
+(defun inherit-theme-colors (name)
+  (let* ((theme (lem-core::find-color-theme name))
+         (parent (lem-core::find-color-theme (lem-core::color-theme-parent theme)))
+         (own (remove-if (lambda (spec) (and (keywordp (car spec)) (null (second spec))))
+                         (lem-core::color-theme-specs theme))))
+    (setf (lem-core::color-theme-specs theme)
+          (append own
+                  (remove-if (lambda (spec) (or (not (keywordp (car spec))) (assoc (car spec) own)))
+                             (lem-core::color-theme-specs parent))))))
+
 (defvar *wallpaper-colors-date*
   :uninitialized
   "Last seen write-date of colors.json. starts as a sentinel (not nil) so the first
@@ -220,6 +231,7 @@ missing (nil).")
     (unless (eql date *wallpaper-colors-date*)
       (setf *wallpaper-colors-date* date)
       (define-wallpaper-theme (read-wallpaper-colors))
+      (inherit-theme-colors "wallpaper")
       (when (equal (lem:current-theme) "wallpaper")
         (lem:load-theme "wallpaper" nil)))))
 
