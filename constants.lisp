@@ -7,7 +7,7 @@
   (lemetnal/utils:require-env "WORK_DIR"))
 
 (defparameter *volume-dir*
-  (lemetnal/utils:require-env "VOL_DIR"))
+  (lemetnal/utils:require-env "MAIN_DIR"))
 
 (defparameter *home-dir*
   (lemetnal/utils:require-env "HOME"))
