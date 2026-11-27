@@ -405,45 +405,6 @@ end, otherwise nil."
     range))
 (define-key lem-vi-mode:*inner-text-objects-keymap* "%" 'change-in-test)
 
-;; override vi-change in the lem-vi-mode/commands package to fix:
-;; 1. trailing whitespace bug (for all text objects)
-;; 2. cursor placement bug (when cursor isnt contained within changed region)
-
-;; completely suppress redefinition-related aborts and warnings for core override
-#+sbcl
-(defmacro without-redefinition-warnings (&body body)
-  `(eval-when (:compile-toplevel :load-toplevel :execute)
-     (handler-bind ((error (lambda (c) (declare (ignore c)) (continue)))
-                    (warning #'muffle-warning)
-                    (style-warning #'muffle-warning))
-       (sb-ext:without-package-locks
-         ,@body))))
-
-#+sbcl
-(without-redefinition-warnings
-  (lem-vi-mode/commands::define-operator lem-vi-mode/commands:vi-change (beg end type) ("<R>")
-      (:move-point nil)
-    (when (lem:point= beg end)
-      (return-from lem-vi-mode/commands:vi-change))
-    (let ((end-with-newline (cl:char= (lem:character-at end -1) #\Newline)))
-      (case type
-        (:line
-         (lem-vi-mode/commands::vi-delete beg end type)
-         (cond
-           (end-with-newline
-            (lem:insert-character (lem:current-point) #\Newline)
-            (lem:character-offset (lem:current-point) -1))
-           (t
-            (lem:insert-character (lem:current-point) #\Newline)))
-         (lem:indent-line (lem:current-point)))
-        (t (unless (or (typep (lem-vi-mode/core:this-motion-command)
-                              'lem-vi-mode/core:vi-text-object)
-                       (eql (lem:character-at (lem:current-point)) #\space))
-             (lem-vi-mode/commands::skip-whitespace-backward end))
-           (lem-vi-mode/commands::vi-delete beg end type)
-           (lem:move-point (lem:current-point) beg))))
-    (setf (lem-vi-mode/core:buffer-state) 'lem-vi-mode/states:insert)))
-
 ;; while the completion popup is up it grabs M-p/M-n too, so history becomes
 ;; unreachable. give them back to the prompt history and leave entry
 ;; navigation for C-p/C-n.
