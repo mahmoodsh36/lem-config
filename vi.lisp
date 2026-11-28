@@ -188,6 +188,9 @@
     *brain-dir*
     "notes")))
 
+(lem:define-command open-brain-resources-dir () ()
+  (open-dir (from-brain "resources")))
+
 (lem:define-command open-volume-othermusic-dir () ()
   (open-dir
    (cltpt/file-utils:join-paths
@@ -268,6 +271,7 @@ listing, otherwise the file the buffer visits (the pdf in reader mode, etc)."
 (led-key "d j" 'jump-to-file-directory)
 (led-key "d b" 'open-brain-dir)
 (led-key "d n" 'open-brain-notes-dir)
+(led-key "d r" 'open-brain-resources-dir)
 (led-key "d t" 'open-volume-othermusic-dir)
 (led-key "d m" 'open-volume-music-dir)
 (led-key "d h" 'open-home-dir)
