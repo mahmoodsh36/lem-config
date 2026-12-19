@@ -13,11 +13,10 @@
       `((:key #\d
          :name "default"
          :dir ,*daily-dir*
-         :if-new "#+title:
-#+date: %(organ/utils:format-timestamp)"
+         :if-new "%(lemetnal::daily-file-header (get-universal-time))"
          :entry "
 * TODO %organ/capture::cursor"
-         :filename "todos.org")
+         :filename "%(lemetnal::daily-date-string (get-universal-time)).org")
         (:key #\n
          :name "new note"
          :dir ,*notes-dir*
@@ -170,14 +169,16 @@
              (parse-integer base :start 0 :end 4))))
         (get-universal-time))))
 
+(defun daily-file-header (universal-time)
+  (format nil "#+filetags: :daily:~%#+title: ~A" (daily-date-string universal-time)))
+
 (defun open-daily-file (universal-time)
   (let* ((date-string (daily-date-string universal-time))
          (buffer (lem:find-file-buffer
                   (cltpt/file-utils:join-paths *daily-dir* (format nil "~A.org" date-string)))))
     (lem:switch-to-buffer buffer)
     (when (string= (lem:buffer-text buffer) "")
-      (lem:insert-string (lem:current-point)
-                         (format nil "#+filetags: :daily:~%#+title: ~A" date-string)))))
+      (lem:insert-string (lem:current-point) (daily-file-header universal-time)))))
 
 (lem:define-command open-todays-file () ()
   "open todays daily file."
