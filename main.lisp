@@ -13,6 +13,19 @@
 ;; no tab bar at the top (M-x toggle-tabbar brings it back for a session)
 (setf lem/tabbar:*enable-tabbar-on-startup* nil)
 
+;; sdl3: no project tree, top bars or minimap (saved settings, so only written once)
+(dolist (key '(:sdl3-project-panel :sdl3-titlebar :sdl3-tabbar :sdl3-toolbar :sdl3-minimap))
+  (when (lem:config key t)
+    (setf (lem:config key) nil)))
+
+(defun hide-single-frame-tab-bar ()
+  "without its pane tabs the sdl3 frontend shows the frame tab bar even for one frame."
+  (when (eq :sdl3 (lem-core::implementation-name (implementation)))
+    (setf (variable-value 'lem/frame-multiplexer:frame-multiplexer-hide-single-frame :global) t)))
+
+;; hooks run from high weight to low, so -1 comes after the frontend's hook, which shows the bar
+(add-hook *after-init-hook* 'hide-single-frame-tab-bar -1)
+
 (setf lem-core::*default-prompt-gravity* :bottom-display)
 (setf lem/prompt-window::*prompt-completion-window-gravity* :horizontally-above-window)
 (setf lem/prompt-window::*fill-width* t)
