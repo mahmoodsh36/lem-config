@@ -12,11 +12,12 @@
 
 ;; no tab bar at the top (M-x toggle-tabbar brings it back for a session)
 (setf lem/tabbar:*enable-tabbar-on-startup* nil)
-
 ;; sdl3: no project tree, top bars or minimap (saved settings, so only written once)
 (dolist (key '(:sdl3-project-panel :sdl3-titlebar :sdl3-tabbar :sdl3-toolbar :sdl3-minimap))
   (when (lem:config key t)
     (setf (lem:config key) nil)))
+;; more customizations
+(setf *splash-function* nil)
 
 (defun hide-single-frame-tab-bar ()
   "without its pane tabs the sdl3 frontend shows the frame tab bar even for one frame."
