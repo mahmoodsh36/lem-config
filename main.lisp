@@ -16,6 +16,8 @@
 (dolist (key '(:sdl3-project-panel :sdl3-titlebar :sdl3-tabbar :sdl3-toolbar :sdl3-minimap))
   (when (lem:config key t)
     (setf (lem:config key) nil)))
+;; steady cursor
+(defmethod lem-if:cursor-blink-off-p :around (implementation) nil)
 ;; more customizations
 (setf *splash-function* nil)
 
