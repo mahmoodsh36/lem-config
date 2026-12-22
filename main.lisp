@@ -67,11 +67,17 @@
 (setf lem/completion-mode::*limit-number-of-items* 1000)
 
 ;; buffer-related keys
+(defun kill-buffer-confirming (buffer)
+  (when (or (not (buffer-filename buffer))
+            (not (buffer-modified-p buffer))
+            (prompt-for-y-or-n-p (format nil "~a is modified, kill anyway" (buffer-name buffer))))
+    (kill-buffer buffer)
+    t))
 (define-command my-kill-current-buffer () ()
-  (kill-buffer (current-buffer)))
+  (kill-buffer-confirming (current-buffer)))
 (define-command my-kill-current-buffer-and-window () ()
-  (kill-buffer (current-buffer))
-  (lem-core/commands/window:delete-active-window))
+  (when (kill-buffer-confirming (current-buffer))
+    (lem-core/commands/window:delete-active-window)))
 
 (define-keys lem/completion-mode::*completion-mode-keymap*
   ;; to make space not close completion in the minibuffer
