@@ -439,7 +439,11 @@ end, otherwise nil."
 (lem:define-command completion-insert-focused-item () ()
   (let* ((context lem/completion-mode::*completion-context*)
          (menu (and context (lem/completion-mode::context-popup-menu context)))
-         (item (and menu (in-prompt-p) (lem/popup-menu:get-focus-item menu))))
+         ;; the first when the input itself is selected, as after a slash
+         (item (and menu
+                    (in-prompt-p)
+                    (or (lem/popup-menu:get-focus-item menu)
+                        (first (lem/completion-mode::context-last-items context))))))
     (if item
         (progn
           (lem/completion-mode::completion-insert (lem:current-point) item)
@@ -448,8 +452,9 @@ end, otherwise nil."
 
 ;; in the prompt, make Tab fill the input with the candidate the popup is on rather than narrowing
 ;; to the common prefix and then walking the list.
-(lem:define-key lem/completion-mode::*completion-mode-keymap*
-  "Tab" 'completion-insert-focused-item)
+(lem:define-keys lem/completion-mode::*completion-mode-keymap*
+  ("Tab" 'completion-insert-focused-item)
+  ("M-Tab" 'completion-insert-focused-item))
 
 ;; M-Return in prompt to take input as-is
 (lem:define-command prompt-execute-raw () ()
