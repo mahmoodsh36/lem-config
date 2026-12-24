@@ -157,7 +157,8 @@
     (error (c)
       (message "eval server not started: ~A" c))))
 
-(add-hook *after-init-hook* 'start-eval-server)
+(unless (equal (uiop:getenv "LEM_PHONE") "1")
+  (add-hook *after-init-hook* 'start-eval-server))
 
 ;; lem cerrors when a command is redefined from a different location, which misfires on this config,
 ;; could have something to do with my nix flake or something
